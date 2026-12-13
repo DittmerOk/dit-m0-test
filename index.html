@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Тест M0 — Теория (DIT Security)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#f4f6f9; --card:#ffffff; --ink:#1a2230; --muted:#5b6676; --line:#e2e7ee;
+  --brand:#2563eb; --brand-ink:#ffffff; --ok:#1a9f55; --ok-bg:#e7f6ee;
+  --warn:#c77700; --warn-bg:#fdf3e3; --bad:#d23a3a; --bad-bg:#fbeaea;
+  --radius:14px; --shadow:0 1px 3px rgba(20,30,50,.08),0 8px 24px rgba(20,30,50,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f141b;--card:#161d27;--ink:#e8edf4;--muted:#9aa7b8;--line:#263040;
+  --brand:#4b8bff;--ok:#49c784;--ok-bg:#15271d;--warn:#e7a53a;--warn-bg:#2a2112;
+  --bad:#ef6b6b;--bad-bg:#2a1718;--shadow:0 1px 3px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;}
+.wrap{max-width:780px;margin:0 auto;padding:20px 16px 72px;}
+h1{font-size:1.5rem;margin:.2em 0 .1em;letter-spacing:-.01em}
+h2{font-size:1.12rem;margin:0 0 .4em}
+.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:20px;margin:0 0 16px}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:3px 10px;border-radius:999px;
+  background:var(--brand);color:var(--brand-ink)}
+.rules{margin:14px 0 0;padding-left:1.1em}
+.rules li{margin:.25em 0;color:var(--muted)}
+label.field{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+  background:var(--bg);color:var(--ink);font:inherit}
+.variants{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
+.variants button{flex:1;min-width:120px;padding:12px;border:2px solid var(--line);background:var(--card);
+  color:var(--ink);border-radius:12px;font:inherit;font-weight:600;cursor:pointer}
+.variants button.sel{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent)}
+.btn{display:inline-block;border:none;border-radius:12px;padding:13px 22px;font:inherit;font-weight:700;
+  cursor:pointer;background:var(--brand);color:var(--brand-ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--brand);border:2px solid var(--brand)}
+.btn.block{display:block;width:100%;text-align:center;margin-top:10px}
+.hidden{display:none!important}
+.topbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);
+  backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:1.25rem;padding:4px 12px;border-radius:10px;
+  background:var(--card);border:1px solid var(--line)}
+.timer.warn{color:var(--warn);border-color:var(--warn)}
+.timer.crit{color:var(--bad);border-color:var(--bad);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.5}}
+.progress{color:var(--muted);font-size:.9rem}
+.blockhead{display:flex;align-items:baseline;gap:10px;margin:26px 0 8px}
+.q{border-top:1px solid var(--line);padding:16px 0}
+.q:first-of-type{border-top:none}
+.q .qt{font-weight:600;margin:0 0 10px}
+.q .qt .tag{font-size:.72rem;font-weight:700;color:var(--muted);border:1px solid var(--line);
+  border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border:1px solid var(--line);
+  border-radius:10px;margin:7px 0;cursor:pointer;background:var(--bg)}
+.opt input{margin-top:3px}
+.opt.correct{border-color:var(--ok);background:var(--ok-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+textarea{width:100%;min-height:84px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+  background:var(--bg);color:var(--ink);font:inherit;resize:vertical}
+.verdict{border-radius:12px;padding:16px 18px;margin:0 0 16px;font-weight:600}
+.verdict.pass{background:var(--ok-bg);border:1px solid var(--ok);color:var(--ok)}
+.verdict.fail{background:var(--warn-bg);border:1px solid var(--warn);color:var(--warn)}
+.scorerow{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.scorerow:first-child{border-top:none}
+.pill{font-size:.82rem;font-weight:700;padding:3px 10px;border-radius:999px}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.no{background:var(--warn-bg);color:var(--warn)}
+.openrev{border-top:1px solid var(--line);padding:12px 0}
+.openrev .ans{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+  white-space:pre-wrap;color:var(--ink);margin-top:6px;min-height:20px}
+.openrev .empty{color:var(--muted);font-style:italic}
+.note{color:var(--muted);font-size:.88rem;margin-top:6px}
+.copied{color:var(--ok);font-weight:600;text-align:center;margin-top:8px;min-height:1.2em}
+footer{color:var(--muted);font-size:.8rem;text-align:center;margin-top:28px}
+</style>
+</head>
+<body>
+<div id="topbar" class="topbar hidden">
+  <div class="progress"><span id="vlabel"></span> · <span id="answered">0</span>/15</div>
+  <div id="timer" class="timer">30:00</div>
+</div>
+
+<div class="wrap">
+
+  <section id="start">
+    <span class="badge">M0 · Теория</span>
+    <h1>Проверочный тест — Модуль 0</h1>
+    <p class="sub">Архитектура · Сети · HTTP и браузер. 15 вопросов, 30 минут.</p>
+    <div class="card">
+      <h2>Как это работает</h2>
+      <ul class="rules">
+        <li>Таймер — <b>30 минут</b>. Когда время выйдет, тест завершится сам.</li>
+        <li>Вопросы с выбором проверяются автоматически. Вопросы с пометкой <b>📝 ментор</b> оценивает преподаватель — они не идут в авто-балл.</li>
+        <li>Чтобы сдать блок, нужно <b>≥ 3 из 4</b> закрытых вопросов в нём. Сдать нужно все три блока.</li>
+        <li>Не успел или не добрал — перечитай методичку и пройди <b>второй вариант</b>.</li>
+        <li>Отвечай сам, без подсказок и вкладок. Цель — объяснить, а не угадать.</li>
+      </ul>
+      <label class="field" for="sname">Имя студента</label>
+      <input id="sname" type="text" placeholder="например, Максим" autocomplete="off">
+      <label class="field">Вариант</label>
+      <div class="variants" id="variants">
+        <button type="button" data-v="A" class="sel">Вариант А</button>
+        <button type="button" data-v="B">Вариант Б</button>
+      </div>
+      <button id="startBtn" class="btn block">Начать тест · 30:00</button>
+    </div>
+    <footer>DIT Security · проверка Step 0</footer>
+  </section>
+
+  <section id="test" class="hidden">
+    <form id="quizForm" autocomplete="off"></form>
+    <button id="finishBtn" class="btn block">Завершить и проверить</button>
+    <p class="note">Можно завершить раньше. Непройденные вопросы засчитываются как неверные.</p>
+  </section>
+
+  <section id="results" class="hidden">
+    <h1>Результат</h1>
+    <p class="sub" id="resWho"></p>
+    <div id="verdict" class="verdict"></div>
+    <div class="card" id="scoreCard"></div>
+    <div class="card" id="openCard">
+      <h2>Открытые вопросы — на проверку ментору 📝</h2>
+      <p class="note">Авто-балл их не учитывает. Ментор читает ответы и решает, засчитаны ли они.</p>
+      <div id="openList"></div>
+    </div>
+    <button id="copyBtn" class="btn block">📋 Скопировать результат для ментора</button>
+    <p id="copied" class="copied"></p>
+    <button id="reviewBtn" class="btn ghost block">Разобрать ошибки (показать верные ответы)</button>
+    <button id="restartBtn" class="btn block">Начать заново</button>
+    <footer>DIT Security · проверка Step 0</footer>
+  </section>
+
+</div>
+
+<script>
+const DATA = {
+  A: { label:"Вариант А", blocks:[
+    { title:"Блок 1 — Архитектура", qs:[
+      {t:"mc",q:"Что происходит самым первым, когда ты ввёл адрес сайта и нажал Enter?",
+        o:["Браузер сразу берёт готовую страницу из своего кэша навсегда","Доменное имя превращается в IP-адрес (DNS)","Сервер присылает браузеру свою базу данных","Браузер шифрует твой пароль"],c:1},
+      {t:"mc",q:"Где выполняется клиентский код (HTML/CSS/JS)?",
+        o:["На сервере","В браузере пользователя","В базе данных","На DNS-сервере"],c:1},
+      {t:"mc",q:"За что отвечает бэкенд (серверная часть)?",
+        o:["Рисует кнопки и анимации","Хранит данные и выполняет бизнес-логику и проверки","Кэширует картинки в браузере","Переводит домен в IP"],c:1},
+      {t:"mc",q:"Почему проверки безопасности нельзя делать ТОЛЬКО на фронтенде?",
+        o:["Фронтенд работает медленнее","Пользователь может обойти браузер и слать запросы прямо на сервер","Браузер не умеет считать","Сервер не видит фронтенд"],c:1},
+      {t:"open",q:"Опиши своими словами путь запроса от браузера до базы данных и обратно — главные шаги."}
+    ]},
+    { title:"Блок 2 — Сети", qs:[
+      {t:"mc",q:"Что такое IP-адрес?",
+        o:["Имя сайта","Числовой адрес устройства в сети","Пароль роутера","Номер версии протокола"],c:1},
+      {t:"mc",q:"Зачем нужен порт?",
+        o:["Чтобы зашифровать трафик","Чтобы определить, какой программе на машине адресован трафик","Чтобы заменить IP-адрес","Чтобы ускорить сеть"],c:1},
+      {t:"mc",q:"Чем TCP отличается от UDP?",
+        o:["TCP без соединения и без гарантий доставки","TCP устанавливает соединение и гарантирует доставку, UDP — нет","UDP всегда надёжнее TCP","Это одно и то же"],c:1},
+      {t:"mc",q:"Что делает DNS?",
+        o:["Шифрует сайт","Переводит доменное имя в IP-адрес","Раздаёт порты приложениям","Хранит cookie"],c:1},
+      {t:"open",q:"Что показывает traceroute (tracert) до сайта и зачем он нужен? 1–2 предложения."}
+    ]},
+    { title:"Блок 3 — HTTP и браузер", qs:[
+      {t:"mc",q:"Какой HTTP-метод предназначен для отправки/создания данных?",
+        o:["GET","POST","HEAD","OPTIONS"],c:1},
+      {t:"mc",q:"Флаг cookie HttpOnly означает, что cookie…",
+        o:["работает только по HTTP, не HTTPS","недоступна из JavaScript","живёт вечно","автоматически шифруется"],c:1},
+      {t:"mc",q:"Что защищает Same-Origin Policy?",
+        o:["Не даёт скрипту одного сайта читать данные другого сайта","Ускоряет загрузку страницы","Полностью запрещает cookie","Проверяет сложность пароля"],c:0},
+      {t:"mc",q:"Код ответа 401 означает:",
+        o:["Успешно","Требуется аутентификация / не авторизован","Страница не найдена","Внутренняя ошибка сервера"],c:1},
+      {t:"open",q:"Объясни своими словами, чем XSS отличается от CSRF."}
+    ]}
+  ]},
+  B: { label:"Вариант Б", blocks:[
+    { title:"Блок 1 — Архитектура", qs:[
+      {t:"mc",q:"Клиент-серверная модель — это…",
+        o:["два браузера общаются напрямую без сервера","клиент (браузер) запрашивает, сервер отвечает","сервер хранит весь код на клиенте","база данных сама рисует интерфейс"],c:1},
+      {t:"mc",q:"HTML, CSS и JavaScript — это…",
+        o:["серверные технологии","то, что выполняется в браузере (фронтенд)","сетевые протоколы","типы баз данных"],c:1},
+      {t:"mc",q:"Где правильно хранить и проверять пароль пользователя?",
+        o:["в JavaScript прямо на странице","на сервере (бэкенд)","в cookie открытым текстом","в адресной строке (URL)"],c:1},
+      {t:"mc",q:"Зачем нужен сервер, если браузер уже всё рисует?",
+        o:["Чтобы хранить данные, выполнять логику и отдавать их разным клиентам","Чтобы ускорить DNS","Чтобы шифровать CSS","Он вообще не нужен"],c:0},
+      {t:"open",q:"Что такое API в веб-приложении и зачем он нужен? Своими словами."}
+    ]},
+    { title:"Блок 2 — Сети", qs:[
+      {t:"mc",q:"Что из этого — доменное имя?",
+        o:["93.184.216.34","example.com","порт :443","протокол TCP"],c:1},
+      {t:"mc",q:"На каком порту обычно работает HTTPS?",
+        o:["21","443","25","3306"],c:1},
+      {t:"mc",q:"«Трёхстороннее рукопожатие» (SYN, SYN-ACK, ACK) относится к…",
+        o:["UDP","TCP","DNS","HTTP"],c:1},
+      {t:"mc",q:"Зачем нужна маска подсети?",
+        o:["Чтобы зашифровать трафик","Чтобы определить, какая часть IP — сеть, а какая — хост","Чтобы заменить DNS","Чтобы ускорить порт"],c:1},
+      {t:"open",q:"Для чего нужен ping и что значит, если ответа нет? 1–2 предложения."}
+    ]},
+    { title:"Блок 3 — HTTP и браузер", qs:[
+      {t:"mc",q:"Какой метод НЕ должен менять данные на сервере (только читать)?",
+        o:["POST","DELETE","GET","PUT"],c:2},
+      {t:"mc",q:"Флаг cookie Secure означает, что cookie…",
+        o:["отправляется только по HTTPS","недоступна из JavaScript","общая для всех сайтов","никогда не истекает"],c:0},
+      {t:"mc",q:"Что такое CORS?",
+        o:["Способ зашифровать сайт","Контролируемое разрешение одному источнику читать данные другого","Защита от SQL-инъекций","Разновидность cookie"],c:1},
+      {t:"mc",q:"Код ответа 404 означает:",
+        o:["Сервер упал","Ресурс не найден","Успешно","Доступ запрещён"],c:1},
+      {t:"open",q:"Зачем нужен заголовок Content-Security-Policy (CSP) и от чего он защищает?"}
+    ]}
+  ]}
+};
+
+const PASS_PER_BLOCK = 3;
+const TOTAL_SECONDS = 30*60;
+
+let variant = "A";
+let timeLeft = TOTAL_SECONDS;
+let timerId = null;
+let finished = false;
+let summaryText = "";
+
+const $ = s => document.querySelector(s);
+const el = (tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+
+$("#variants").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-v]"); if(!b)return;
+  variant=b.dataset.v;
+  [...$("#variants").children].forEach(x=>x.classList.toggle("sel",x===b));
+});
+$("#startBtn").addEventListener("click",startTest);
+$("#finishBtn").addEventListener("click",()=>finish(false));
+$("#restartBtn").addEventListener("click",restart);
+$("#reviewBtn").addEventListener("click",showReview);
+$("#copyBtn").addEventListener("click",copyResult);
+
+function fmt(s){const m=Math.floor(s/60),x=s%60;return m+":"+String(x).padStart(2,"0");}
+
+function startTest(){
+  finished=false; timeLeft=TOTAL_SECONDS;
+  buildQuiz();
+  $("#start").classList.add("hidden");
+  $("#results").classList.add("hidden");
+  $("#test").classList.remove("hidden");
+  $("#topbar").classList.remove("hidden");
+  $("#vlabel").textContent = DATA[variant].label;
+  updateTimer();
+  timerId=setInterval(()=>{
+    timeLeft--; updateTimer();
+    if(timeLeft<=0){clearInterval(timerId); finish(true);}
+  },1000);
+  window.scrollTo(0,0);
+}
+
+function updateTimer(){
+  const t=$("#timer"); t.textContent=fmt(Math.max(0,timeLeft));
+  t.classList.toggle("warn",timeLeft<=300&&timeLeft>60);
+  t.classList.toggle("crit",timeLeft<=60);
+}
+
+let qIndex=[];
+function buildQuiz(){
+  const form=$("#quizForm"); form.innerHTML=""; qIndex=[];
+  DATA[variant].blocks.forEach((blk,bi)=>{
+    const head=el("div","blockhead");
+    head.appendChild(el("h2",null,blk.title));
+    form.appendChild(head);
+    blk.qs.forEach((q,qi)=>{
+      const wrap=el("div","q");
+      const name="b"+bi+"q"+qi;
+      const title=el("p","qt");
+      title.appendChild(document.createTextNode((bi*5+qi+1)+". "+q.q));
+      title.appendChild(el("span","tag",q.t==="open"?"📝 ментор":"выбор"));
+      wrap.appendChild(title);
+      if(q.t==="mc"){
+        q.o.forEach((opt,oi)=>{
+          const lab=el("label","opt");
+          const inp=document.createElement("input");
+          inp.type="radio"; inp.name=name; inp.value=oi;
+          inp.addEventListener("change",countAnswered);
+          lab.appendChild(inp); lab.appendChild(el("span",null,opt));
+          wrap.appendChild(lab);
+        });
+      }else{
+        const ta=document.createElement("textarea");
+        ta.name=name; ta.placeholder="Твой ответ своими словами…";
+        ta.addEventListener("input",countAnswered);
+        wrap.appendChild(ta);
+      }
+      form.appendChild(wrap);
+      qIndex.push({bi,qi,name,q});
+    });
+  });
+  countAnswered();
+}
+
+function countAnswered(){
+  let n=0;
+  qIndex.forEach(m=>{
+    if(m.q.t==="mc"){ if($('input[name="'+m.name+'"]:checked')) n++; }
+    else { const ta=$('textarea[name="'+m.name+'"]'); if(ta&&ta.value.trim()) n++; }
+  });
+  $("#answered").textContent=n;
+}
+
+function finish(auto){
+  if(finished) return; finished=true;
+  if(timerId) clearInterval(timerId);
+  const blocks=DATA[variant].blocks.map((blk,bi)=>{
+    let correct=0, closed=0;
+    blk.qs.forEach((q,qi)=>{
+      if(q.t!=="mc") return;
+      closed++;
+      const sel=$('input[name="b'+bi+'q'+qi+'"]:checked');
+      if(sel && Number(sel.value)===q.c) correct++;
+    });
+    return {title:blk.title, correct, closed, pass:correct>=PASS_PER_BLOCK};
+  });
+  const totalCorrect=blocks.reduce((a,b)=>a+b.correct,0);
+  const totalClosed=blocks.reduce((a,b)=>a+b.closed,0);
+  const allPass=blocks.every(b=>b.pass);
+
+  const name=$("#sname").value.trim();
+  const used=TOTAL_SECONDS-Math.max(0,timeLeft);
+  $("#resWho").textContent=(name?name+" · ":"")+DATA[variant].label+
+    " · закрытых: "+totalCorrect+"/"+totalClosed+
+    " · время: "+fmt(used)+(auto?" (время вышло)":"");
+
+  const v=$("#verdict");
+  if(allPass){ v.className="verdict pass";
+    v.textContent="✅ Закрытая часть сдана по всем трём блокам. Осталось, чтобы ментор проверил открытые вопросы."; }
+  else { v.className="verdict fail";
+    const weak=blocks.filter(b=>!b.pass).map(b=>b.title).join(", ");
+    v.textContent="⚠️ Нужно повторить и пройти второй вариант. Не хватило в блоках: "+weak+"."; }
+
+  const sc=$("#scoreCard"); sc.innerHTML="";
+  sc.appendChild(el("h2",null,"По блокам (закрытые вопросы)"));
+  blocks.forEach(b=>{
+    const row=el("div","scorerow");
+    row.appendChild(el("span",null,b.title));
+    const right=el("span");
+    right.appendChild(el("b",null,b.correct+"/"+b.closed+"  "));
+    right.appendChild(el("span","pill "+(b.pass?"ok":"no"),b.pass?"сдан":"повторить"));
+    row.appendChild(right);
+    sc.appendChild(row);
+  });
+
+  const openItems=[];
+  const ol=$("#openList"); ol.innerHTML="";
+  qIndex.filter(m=>m.q.t==="open").forEach(m=>{
+    const box=el("div","openrev");
+    box.appendChild(el("div","qt",m.q.q));
+    const ta=$('textarea[name="'+m.name+'"]');
+    const val=ta?ta.value.trim():"";
+    const ans=el("div","ans");
+    if(val) ans.textContent=val;
+    else { ans.textContent="— нет ответа —"; ans.classList.add("empty"); }
+    box.appendChild(ans);
+    ol.appendChild(box);
+    openItems.push({q:m.q.q, a:val});
+  });
+
+  // build copy summary
+  const L=[];
+  L.push("ТЕСТ M0 — РЕЗУЛЬТАТ");
+  L.push("Имя: "+(name||"—"));
+  L.push("Вариант: "+DATA[variant].label);
+  L.push("Время: "+fmt(used)+(auto?" (время вышло)":""));
+  L.push("Закрытые вопросы: "+totalCorrect+"/"+totalClosed);
+  L.push("Итог по закрытым: "+(allPass?"СДАНО":"НЕ СДАНО — повторить"));
+  L.push("");
+  L.push("По блокам:");
+  blocks.forEach(b=>L.push("  - "+b.title+": "+b.correct+"/"+b.closed+" — "+(b.pass?"сдан":"повторить")));
+  L.push("");
+  L.push("Открытые вопросы (проверяет ментор):");
+  openItems.forEach((it,i)=>{ L.push((i+1)+". "+it.q); L.push("   > "+(it.a||"— нет ответа —")); });
+  summaryText=L.join("\n");
+
+  $("#copied").textContent="";
+  $("#reviewBtn").classList.remove("hidden");
+  $("#test").classList.add("hidden");
+  $("#topbar").classList.add("hidden");
+  $("#results").classList.remove("hidden");
+  window.scrollTo(0,0);
+}
+
+function copyResult(){
+  const done=()=>{ $("#copied").textContent="Скопировано ✓ — вставь и пришли ментору"; };
+  const fail=()=>{ fallbackCopy(); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(summaryText).then(done).catch(fail);
+  } else { fallbackCopy(); }
+}
+function fallbackCopy(){
+  const ta=document.createElement("textarea");
+  ta.value=summaryText; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  let ok=false; try{ ok=document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta);
+  $("#copied").textContent = ok ? "Скопировано ✓ — вставь и пришли ментору"
+    : "Выдели текст результата вручную и скопируй (Ctrl+C)";
+}
+
+function showReview(){
+  const host=$("#results");
+  let rev=$("#reviewArea");
+  if(!rev){ rev=el("div","card"); rev.id="reviewArea"; host.insertBefore(rev,$("#restartBtn")); }
+  rev.innerHTML="";
+  rev.appendChild(el("h2",null,"Разбор закрытых вопросов"));
+  rev.appendChild(el("p","note","Зелёным — верный ответ. Красным — что ты выбрал, если ошибся."));
+  DATA[variant].blocks.forEach((blk,bi)=>{
+    rev.appendChild(el("div","blockhead")).appendChild(el("h2",null,blk.title));
+    blk.qs.forEach((q,qi)=>{
+      if(q.t!=="mc") return;
+      const wrap=el("div","q");
+      wrap.appendChild(el("p","qt",(bi*5+qi+1)+". "+q.q));
+      const sel=$('input[name="b'+bi+'q'+qi+'"]:checked');
+      const picked=sel?Number(sel.value):-1;
+      q.o.forEach((opt,oi)=>{
+        const line=el("div","opt");
+        if(oi===q.c) line.classList.add("correct");
+        else if(oi===picked) line.classList.add("wrong");
+        line.appendChild(el("span",null,(oi===q.c?"✓ ":"")+opt));
+        wrap.appendChild(line);
+      });
+      rev.appendChild(wrap);
+    });
+  });
+  $("#reviewBtn").disabled=true;
+  rev.scrollIntoView({behavior:"smooth"});
+}
+
+function restart(){
+  const rev=$("#reviewArea"); if(rev) rev.remove();
+  $("#reviewBtn").disabled=false;
+  $("#results").classList.add("hidden");
+  $("#start").classList.remove("hidden");
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
